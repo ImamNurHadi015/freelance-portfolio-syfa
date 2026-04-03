@@ -23,6 +23,8 @@ export function toPublicDoc(doc) {
     order: doc.order ?? 0,
   };
   if (doc.description != null) out.description = doc.description;
+  if (doc.heroName != null) out.heroName = doc.heroName;
+  if (doc.heroSpecialist != null) out.heroSpecialist = doc.heroSpecialist;
   if (doc.institution != null) out.institution = doc.institution;
   if (doc.field != null) out.field = doc.field;
   if (doc.startYear != null) out.startYear = doc.startYear;
@@ -78,6 +80,8 @@ export async function POST(request) {
       doc.description = String(body.description ?? "").trim();
       doc.profileImageUrl = String(body.profileImageUrl ?? "").trim();
       doc.profileImageFlipUrl = String(body.profileImageFlipUrl ?? "").trim();
+      doc.heroName = String(body.heroName ?? "").trim();
+      doc.heroSpecialist = String(body.heroSpecialist ?? "").trim();
       if (!title && !doc.description) return NextResponse.json({ error: "Profile needs title or description" }, { status: 400 });
     } else if (name === "education") {
       doc.institution = String(body.institution ?? "").trim();
@@ -152,6 +156,8 @@ export async function PUT(request) {
     if (body.location !== undefined) update.location = str(body.location);
     if (body.profileImageUrl !== undefined) update.profileImageUrl = str(body.profileImageUrl);
     if (body.profileImageFlipUrl !== undefined) update.profileImageFlipUrl = str(body.profileImageFlipUrl);
+    if (body.heroName !== undefined) update.heroName = str(body.heroName);
+    if (body.heroSpecialist !== undefined) update.heroSpecialist = str(body.heroSpecialist);
 
     const result = await db.collection(COLLECTION).updateOne(
       { _id: new ObjectId(id) },

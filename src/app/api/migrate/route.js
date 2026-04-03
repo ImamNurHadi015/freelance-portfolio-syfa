@@ -9,6 +9,8 @@ const DEFAULT_ABOUT_ME = [
     title: "About Me",
     description:
       "I am My Name, a graduate from My University in My Field of Study.\nI am interested in software and building clean, user-friendly digital products. Replace this text with your own story.",
+    heroName: "My Name",
+    heroSpecialist: "Your Specialist",
     iconSide: "left",
     order: 0,
   },

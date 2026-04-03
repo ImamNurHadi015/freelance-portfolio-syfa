@@ -27,17 +27,6 @@ export async function POST(request) {
     }
 
     const col = db.collection(COLLECTION);
-    const count = await col.countDocuments();
-    console.log("admin-login: jumlah admin_users =", count);
-    
-    if (count === 0 && process.env.ADMIN_USERNAME && process.env.ADMIN_INITIAL_PASSWORD) {
-      console.log("admin-login: Membuat admin user baru:", process.env.ADMIN_USERNAME);
-      const hash = await bcrypt.hash(process.env.ADMIN_INITIAL_PASSWORD, 10);
-      await col.insertOne({
-        username: process.env.ADMIN_USERNAME,
-        passwordHash: hash,
-      });
-    }
 
     const user = await col.findOne({ username });
     if (!user || !user.passwordHash) {

@@ -7,9 +7,9 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Imam Nurhadi | Mobile & Website Development",
+  title: "Portfolio | Developer",
   description:
-    "Portfolio personal Imam Nurhadi - Developer Mobile dan Website. Hi, I am Imam Nurhadi.",
+    "Personal portfolio - Mobile & Web Developer.",
 };
 
 export default function RootLayout({ children }) {

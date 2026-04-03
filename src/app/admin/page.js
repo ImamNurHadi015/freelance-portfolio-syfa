@@ -89,6 +89,8 @@ export default function AdminPage() {
       body.description = form.description ?? "";
       body.profileImageUrl = form.profileImageUrl ?? "";
       body.profileImageFlipUrl = form.profileImageFlipUrl ?? "";
+      body.heroName = form.heroName ?? "";
+      body.heroSpecialist = form.heroSpecialist ?? "";
     }
     if (name === "education") Object.assign(body, { institution: form.institution ?? "", field: form.field ?? "", startYear: form.startYear ?? "", endYear: form.endYear ?? "", score: form.score ?? "", skills: form.skills ?? [] });
     if (name === "experience") Object.assign(body, { company: form.company ?? "", industry: form.industry ?? "", startDate: form.startDate ?? "", endDate: form.endDate ?? "", roleDescription: form.roleDescription ?? "", jobDescription: form.jobDescription ?? "", skills: form.skills ?? [] });
@@ -247,7 +249,7 @@ export default function AdminPage() {
         <h1 className="text-xl font-bold text-[#171717]">Admin</h1>
         <div className="flex items-center gap-4">
           {migrateStatus === null && (
-            <button type="button" onClick={runMigrate} className="rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5] transition">
+            <button type="button" onClick={runMigrate} className="rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8] transition">
               Jalankan Migrasi
             </button>
           )}
@@ -271,7 +273,7 @@ export default function AdminPage() {
             type="button"
             onClick={() => setActiveSection(tab.id)}
             className={`px-4 py-3 text-sm font-medium border-b-2 transition ${
-              activeSection === tab.id ? "border-[#7bc8ff] text-[#0d7ab8]" : "border-transparent text-gray-600 hover:text-[#171717]"
+              activeSection === tab.id ? "border-[#c0c0c0] text-[#0d7ab8]" : "border-transparent text-gray-600 hover:text-[#171717]"
             }`}
           >
             {tab.label}
@@ -296,7 +298,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => setAboutSubTab(sub.id)}
                   className={`rounded-full px-4 py-2 text-sm font-medium transition ${
-                    aboutSubTab === sub.id ? "bg-[#7bc8ff] text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    aboutSubTab === sub.id ? "bg-[#c0c0c0] text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
                   {sub.label}
@@ -312,6 +314,18 @@ export default function AdminPage() {
                 </select>
                 {form.name === "profile" && (
                   <div className="space-y-4 mb-3">
+                    <input
+                      placeholder="Hero name (contoh: My Name)"
+                      value={form.heroName ?? ""}
+                      onChange={(e) => setForm((f) => ({ ...f, heroName: e.target.value }))}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 mb-2"
+                    />
+                    <input
+                      placeholder="Divisi / specialist (contoh: Your Specialist)"
+                      value={form.heroSpecialist ?? ""}
+                      onChange={(e) => setForm((f) => ({ ...f, heroSpecialist: e.target.value }))}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 mb-2"
+                    />
                     <textarea placeholder="Description" value={form.description ?? ""} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={4} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
                     <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-4 space-y-3">
                       <p className="text-sm font-semibold text-[#171717]">Foto hero (lingkaran di beranda)</p>
@@ -399,7 +413,7 @@ export default function AdminPage() {
                       <input value={skillInput} onChange={(e) => setSkillInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); const v = skillInput.trim(); if (v) setForm((f) => ({ ...f, skills: [...(f.skills ?? []), v] })); setSkillInput(""); } }} placeholder="Ketik skill lalu Enter" className="w-full rounded-lg border border-gray-300 px-3 py-2 mb-2" />
                       <div className="flex flex-wrap gap-2">
                         {(form.skills ?? []).map((s, i) => (
-                          <span key={i} className="inline-flex items-center rounded-full bg-[#7bc8ff]/20 px-3 py-1 text-sm text-[#0d7ab8]">
+                          <span key={i} className="inline-flex items-center rounded-full bg-[#c0c0c0]/20 px-3 py-1 text-sm text-[#0d7ab8]">
                             {s}
                             <button type="button" onClick={() => setForm((f) => ({ ...f, skills: (f.skills ?? []).filter((_, j) => j !== i) }))} className="ml-1.5 text-gray-500 hover:text-red-600" aria-label="Hapus">×</button>
                           </span>
@@ -423,7 +437,7 @@ export default function AdminPage() {
                       <input value={skillInput} onChange={(e) => setSkillInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); const v = skillInput.trim(); if (v) setForm((f) => ({ ...f, skills: [...(f.skills ?? []), v] })); setSkillInput(""); } }} placeholder="Ketik skill lalu Enter" className="w-full rounded-lg border border-gray-300 px-3 py-2 mb-2" />
                       <div className="flex flex-wrap gap-2">
                         {(form.skills ?? []).map((s, i) => (
-                          <span key={i} className="inline-flex items-center rounded-full bg-[#7bc8ff]/20 px-3 py-1 text-sm text-[#0d7ab8]">
+                          <span key={i} className="inline-flex items-center rounded-full bg-[#c0c0c0]/20 px-3 py-1 text-sm text-[#0d7ab8]">
                             {s}
                             <button type="button" onClick={() => setForm((f) => ({ ...f, skills: (f.skills ?? []).filter((_, j) => j !== i) }))} className="ml-1.5 text-gray-500 hover:text-red-600">×</button>
                           </span>
@@ -447,7 +461,7 @@ export default function AdminPage() {
                       <input value={skillInput} onChange={(e) => setSkillInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); const v = skillInput.trim(); if (v) setForm((f) => ({ ...f, skills: [...(f.skills ?? []), v] })); setSkillInput(""); } }} placeholder="Ketik skill lalu Enter" className="w-full rounded-lg border border-gray-300 px-3 py-2 mb-2" />
                       <div className="flex flex-wrap gap-2">
                         {(form.skills ?? []).map((s, i) => (
-                          <span key={i} className="inline-flex items-center rounded-full bg-[#7bc8ff]/20 px-3 py-1 text-sm text-[#0d7ab8]">
+                          <span key={i} className="inline-flex items-center rounded-full bg-[#c0c0c0]/20 px-3 py-1 text-sm text-[#0d7ab8]">
                             {s}
                             <button type="button" onClick={() => setForm((f) => ({ ...f, skills: (f.skills ?? []).filter((_, j) => j !== i) }))} className="ml-1.5 text-gray-500 hover:text-red-600">×</button>
                           </span>
@@ -457,7 +471,7 @@ export default function AdminPage() {
                   </>
                 )}
                 <div className="flex gap-2 pt-2">
-                  <button type="button" onClick={saveAbout} className="rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">Simpan</button>
+                  <button type="button" onClick={saveAbout} className="rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">Simpan</button>
                   <button type="button" onClick={() => { setEditing((e) => ({ ...e, about: null })); setForm({}); setSkillInput(""); }} className="rounded-full bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700">Batal</button>
                 </div>
               </div>
@@ -495,12 +509,12 @@ export default function AdminPage() {
                       <div className="line-clamp-2 text-gray-600">{item.title || "About Me"}</div>
                     </div>
                     <div className="flex gap-2 shrink-0">
-                      <button type="button" onClick={() => { setAboutSubTab("profile"); setEditing((e) => ({ ...e, about: item.id })); setForm({ name: "profile", title: item.title, description: item.description, profileImageUrl: item.profileImageUrl ?? "", profileImageFlipUrl: item.profileImageFlipUrl ?? "", iconSide: item.iconSide ?? "left", order: item.order ?? 0 }); setSkillInput(""); }} className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200">Edit</button>
+                      <button type="button" onClick={() => { setAboutSubTab("profile"); setEditing((e) => ({ ...e, about: item.id })); setForm({ name: "profile", title: item.title, description: item.description, heroName: item.heroName ?? "My Name", heroSpecialist: item.heroSpecialist ?? "Your Specialist", profileImageUrl: item.profileImageUrl ?? "", profileImageFlipUrl: item.profileImageFlipUrl ?? "", iconSide: item.iconSide ?? "left", order: item.order ?? 0 }); setSkillInput(""); }} className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200">Edit</button>
                       {confirmDelete === item.id ? (<><button type="button" onClick={() => deleteAbout(item.id)} className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white">Yakin Hapus?</button><button type="button" onClick={() => setConfirmDelete(null)} className="rounded-lg bg-gray-200 px-3 py-1.5 text-sm">Batal</button></>) : (<button type="button" onClick={() => setConfirmDelete(item.id)} className="rounded-lg bg-red-100 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-200">Hapus</button>)}
                     </div>
                   </li>
                 ))}
-                <button type="button" onClick={() => { setAboutSubTab("profile"); setEditing((e) => ({ ...e, about: "new-profile" })); setForm({ name: "profile", title: "About Me", description: "", profileImageUrl: "", profileImageFlipUrl: "", iconSide: "left", order: aboutMe.length }); setSkillInput(""); }} className="mb-4 rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">+ Tambah Profile</button>
+                <button type="button" onClick={() => { setAboutSubTab("profile"); setEditing((e) => ({ ...e, about: "new-profile" })); setForm({ name: "profile", title: "About Me", description: "", heroName: "My Name", heroSpecialist: "Your Specialist", profileImageUrl: "", profileImageFlipUrl: "", iconSide: "left", order: aboutMe.length }); setSkillInput(""); }} className="mb-4 rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">+ Tambah Profile</button>
               </>
             )}
             {/* Education */}
@@ -516,7 +530,7 @@ export default function AdminPage() {
                 </div>
               </li>
             ))}
-            <button type="button" onClick={() => { setAboutSubTab("education"); setEditing((e) => ({ ...e, about: "new-education" })); setForm({ name: "education", title: "Education", institution: "", field: "", startYear: "", endYear: "", score: "", skills: [], iconSide: "right", order: aboutMe.length }); setSkillInput(""); }} className="mb-4 rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">+ Tambah Education</button>
+            <button type="button" onClick={() => { setAboutSubTab("education"); setEditing((e) => ({ ...e, about: "new-education" })); setForm({ name: "education", title: "Education", institution: "", field: "", startYear: "", endYear: "", score: "", skills: [], iconSide: "right", order: aboutMe.length }); setSkillInput(""); }} className="mb-4 rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">+ Tambah Education</button>
               </>
             )}
             {aboutSubTab === "experience" && (
@@ -531,7 +545,7 @@ export default function AdminPage() {
                 </div>
               </li>
             ))}
-            <button type="button" onClick={() => { setAboutSubTab("experience"); setEditing((e) => ({ ...e, about: "new-experience" })); setForm({ name: "experience", title: "Experience", company: "", industry: "", startDate: "", endDate: "", roleDescription: "", jobDescription: "", skills: [], iconSide: "left", order: aboutMe.length }); setSkillInput(""); }} className="mb-4 rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">+ Tambah Experience</button>
+            <button type="button" onClick={() => { setAboutSubTab("experience"); setEditing((e) => ({ ...e, about: "new-experience" })); setForm({ name: "experience", title: "Experience", company: "", industry: "", startDate: "", endDate: "", roleDescription: "", jobDescription: "", skills: [], iconSide: "left", order: aboutMe.length }); setSkillInput(""); }} className="mb-4 rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">+ Tambah Experience</button>
               </>
             )}
             {aboutSubTab === "organization" && (
@@ -546,7 +560,7 @@ export default function AdminPage() {
                 </div>
               </li>
             ))}
-            <button type="button" onClick={() => { setAboutSubTab("organization"); setEditing((e) => ({ ...e, about: "new-organization" })); setForm({ name: "organization", title: "Organization", position: "", organization: "", location: "", startDate: "", endDate: "", jobDescription: "", skills: [], iconSide: "right", order: aboutMe.length }); setSkillInput(""); }} className="mb-4 rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">+ Tambah Organization</button>
+            <button type="button" onClick={() => { setAboutSubTab("organization"); setEditing((e) => ({ ...e, about: "new-organization" })); setForm({ name: "organization", title: "Organization", position: "", organization: "", location: "", startDate: "", endDate: "", jobDescription: "", skills: [], iconSide: "right", order: aboutMe.length }); setSkillInput(""); }} className="mb-4 rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">+ Tambah Organization</button>
               </>
             )}
           </section>
@@ -575,7 +589,7 @@ export default function AdminPage() {
                 <div className="flex flex-col sm:flex-row gap-2 mb-2">
                   <input placeholder="Nama proyek" value={projectNameInput} onChange={(e) => setProjectNameInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkillProject(); } }} className="flex-1 rounded-lg border border-gray-300 px-3 py-2" />
                   <input placeholder="Durasi (e.g. 3 bulan, Feb 2024 – Mei 2024)" value={projectDurationInput} onChange={(e) => setProjectDurationInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSkillProject(); } }} className="flex-1 rounded-lg border border-gray-300 px-3 py-2" />
-                  <button type="button" onClick={addSkillProject} className="rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5] shrink-0">Tambah proyek</button>
+                  <button type="button" onClick={addSkillProject} className="rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8] shrink-0">Tambah proyek</button>
                 </div>
                 <ul className="space-y-2 mb-4">
                   {normalizedRelatedProjects(form).map((p, i) => (
@@ -591,7 +605,7 @@ export default function AdminPage() {
                 <h3 className="text-sm font-semibold text-[#171717] mb-2 border-b border-gray-200 pb-1 mt-4">C. Sertifikat / Gambar</h3>
                 <div className="flex flex-wrap gap-4 mb-2">
                   <input type="text" placeholder="Nama gambar" id="skill-image-name" className="flex-1 min-w-[120px] rounded-lg border border-gray-300 px-3 py-2" />
-                  <label className="inline-flex items-center rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white cursor-pointer hover:bg-[#5fb8f5]">
+                  <label className="inline-flex items-center rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white cursor-pointer hover:bg-[#a8a8a8]">
                     Pilih file
                     <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) { const name = document.getElementById("skill-image-name")?.value?.trim() || f.name; addSkillImage(f, name); e.target.value = ""; } }} />
                   </label>
@@ -607,12 +621,12 @@ export default function AdminPage() {
                 </div>
 
                 <div className="flex gap-2 pt-2">
-                  <button type="button" onClick={saveSkill} className="rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">Simpan</button>
+                  <button type="button" onClick={saveSkill} className="rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">Simpan</button>
                   <button type="button" onClick={() => { setEditing((e) => ({ ...e, skills: null })); setForm({}); setProjectNameInput(""); setProjectDurationInput(""); }} className="rounded-full bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700">Batal</button>
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => { setEditing((e) => ({ ...e, skills: "new" })); setForm({ title: "", description: "", category: "mobile", icon: "/svg/hp.svg", relatedProjects: [], images: [], order: skills.length }); setProjectNameInput(""); setProjectDurationInput(""); }} className="mb-4 rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">
+              <button type="button" onClick={() => { setEditing((e) => ({ ...e, skills: "new" })); setForm({ title: "", description: "", category: "mobile", icon: "/svg/hp.svg", relatedProjects: [], images: [], order: skills.length }); setProjectNameInput(""); setProjectDurationInput(""); }} className="mb-4 rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">
                 + Tambah Skill
               </button>
             )}
@@ -671,7 +685,7 @@ export default function AdminPage() {
                                 return { ...f, categories: next };
                               });
                             }}
-                            className="rounded border-gray-300 text-[#7bc8ff] focus:ring-[#7bc8ff]"
+                            className="rounded border-gray-300 text-[#c0c0c0] focus:ring-[#c0c0c0]"
                           />
                           <span className="text-sm text-gray-700">{c.label}</span>
                         </label>
@@ -698,7 +712,7 @@ export default function AdminPage() {
                   />
                   <div className="flex flex-wrap gap-2">
                     {(form.relatedSkills ?? []).map((s, i) => (
-                      <span key={i} className="inline-flex items-center rounded-full bg-[#7bc8ff]/20 px-3 py-1 text-sm text-[#0d7ab8]">
+                      <span key={i} className="inline-flex items-center rounded-full bg-[#c0c0c0]/20 px-3 py-1 text-sm text-[#0d7ab8]">
                         {s}
                         <button type="button" onClick={() => setForm((f) => ({ ...f, relatedSkills: (f.relatedSkills ?? []).filter((_, j) => j !== i) }))} className="ml-1.5 text-gray-500 hover:text-red-600" aria-label="Hapus">×</button>
                       </span>
@@ -711,7 +725,7 @@ export default function AdminPage() {
                 <p className="text-xs text-gray-500 mb-2">Nama gambar + unggah file. Minimal satu gambar.</p>
                 <div className="flex flex-wrap gap-2 mb-2">
                   <input type="text" placeholder="Nama gambar" id="portfolio-image-name" className="flex-1 min-w-[120px] rounded-lg border border-gray-300 px-3 py-2" />
-                  <label className="inline-flex items-center rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white cursor-pointer hover:bg-[#5fb8f5]">
+                  <label className="inline-flex items-center rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white cursor-pointer hover:bg-[#a8a8a8]">
                     Pilih file
                     <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) { const name = document.getElementById("portfolio-image-name")?.value?.trim() || f.name; addPortfolioImage(f, name); e.target.value = ""; } }} />
                   </label>
@@ -726,12 +740,12 @@ export default function AdminPage() {
                   ))}
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={savePortfolio} className="rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">Simpan</button>
+                  <button type="button" onClick={savePortfolio} className="rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">Simpan</button>
                   <button type="button" onClick={() => { setEditing((e) => ({ ...e, portfolio: null })); setForm({}); setPortfolioSkillInput(""); }} className="rounded-full bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700">Batal</button>
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => { setEditing((e) => ({ ...e, portfolio: "new" })); setForm({ title: "", categories: ["mobile"], description: "", images: [], relatedSkills: [], githubUrl: "" }); setPortfolioSkillInput(""); }} className="mb-4 rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">
+              <button type="button" onClick={() => { setEditing((e) => ({ ...e, portfolio: "new" })); setForm({ title: "", categories: ["mobile"], description: "", images: [], relatedSkills: [], githubUrl: "" }); setPortfolioSkillInput(""); }} className="mb-4 rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">
                 + Tambah Portfolio
               </button>
             )}
@@ -780,12 +794,12 @@ export default function AdminPage() {
                   ))}
                 </select>
                 <div className="flex gap-2">
-                  <button type="button" onClick={saveSocial} className="rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">Simpan</button>
+                  <button type="button" onClick={saveSocial} className="rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">Simpan</button>
                   <button type="button" onClick={() => { setEditing((e) => ({ ...e, social: null })); setForm({}); }} className="rounded-full bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700">Batal</button>
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => { setEditing((e) => ({ ...e, social: "new" })); setForm({ label: "", href: "", type: "email", order: socialLinks.length }); }} className="mb-4 rounded-full bg-[#7bc8ff] px-4 py-2 text-sm font-medium text-white hover:bg-[#5fb8f5]">
+              <button type="button" onClick={() => { setEditing((e) => ({ ...e, social: "new" })); setForm({ label: "", href: "", type: "email", order: socialLinks.length }); }} className="mb-4 rounded-full bg-[#c0c0c0] px-4 py-2 text-sm font-medium text-white hover:bg-[#a8a8a8]">
                 + Tambah Media Sosial
               </button>
             )}

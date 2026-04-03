@@ -174,6 +174,13 @@ export default function Home() {
   const [loginSubmitting, setLoginSubmitting] = useState(false);
   const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [adminModalMode, setAdminModalMode] = useState("login"); // 'login' | 'register' | 'reset'
+  const [adminHasUser, setAdminHasUser] = useState(null);
+  const [registerFavoriteFood, setRegisterFavoriteFood] = useState("");
+  const [registerUsername, setRegisterUsername] = useState("");
+  const [registerPassword, setRegisterPassword] = useState("");
+  const [resetFavoriteFood, setResetFavoriteFood] = useState("");
+  const [resetNewPassword, setResetNewPassword] = useState("");
 
   const [aboutSections, setAboutSections] = useState([]);
   const [skillsData, setSkillsData] = useState([]);
@@ -190,6 +197,11 @@ export default function Home() {
   const profileDoc = useMemo(() => aboutSections.find((s) => s.name === "profile"), [aboutSections]);
   const profileImageSrc = profileDoc?.profileImageUrl && String(profileDoc.profileImageUrl).trim() ? String(profileDoc.profileImageUrl).trim() : "";
   const profileImageFlipSrc = profileDoc?.profileImageFlipUrl && String(profileDoc.profileImageFlipUrl).trim() ? String(profileDoc.profileImageFlipUrl).trim() : "";
+  const profileHeroName = profileDoc?.heroName && String(profileDoc.heroName).trim() ? String(profileDoc.heroName).trim() : "My Name";
+  const profileHeroSpecialist =
+    profileDoc?.heroSpecialist && String(profileDoc.heroSpecialist).trim()
+      ? String(profileDoc.heroSpecialist).trim()
+      : "Your Specialist";
 
   useEffect(() => {
     const load = async () => {
@@ -233,6 +245,27 @@ export default function Home() {
     };
     load();
   }, []);
+
+  // Saat modal admin dibuka, tentukan mode: register (jika belum ada user admin) atau login.
+  useEffect(() => {
+    if (!showLoginModal) return;
+    setLoginError(false);
+    setAdminHasUser(null);
+    setAdminModalMode("login");
+
+    (async () => {
+      try {
+        const res = await fetch("/api/admin-meta", { credentials: "include" });
+        const data = res.ok ? await res.json() : {};
+        const hasAdmin = !!data.hasAdmin;
+        setAdminHasUser(hasAdmin);
+        setAdminModalMode(hasAdmin ? "login" : "register");
+      } catch {
+        setAdminHasUser(true);
+        setAdminModalMode("login");
+      }
+    })();
+  }, [showLoginModal]);
 
   // Reveal: konten + SVG muncul dari belakang lingkaran setelah mount
   useEffect(() => {
@@ -288,10 +321,10 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white text-[#171717]">
-      {/* Navbar: transparan di halaman utama, berwarna #7bc8ff setelah scroll */}
+      {/* Navbar: transparan di halaman utama, berwarna #c0c0c0 setelah scroll */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          navbarScrolled || navOpen ? "bg-[#7bc8ff] shadow-md" : "bg-transparent"
+          navbarScrolled || navOpen ? "bg-[#c0c0c0] shadow-md" : "bg-transparent"
         }`}
       >
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 md:px-8 md:py-4">
@@ -312,9 +345,9 @@ export default function Home() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`nav-link inline-flex rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200 ease-out select-none
+                    className={`nav-link inline-flex rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200 ease-out select-none
                     hover:-translate-y-1 active:translate-y-0.5 active:scale-[0.97] active:shadow-inner
-                    ${isPutih ? "bg-white/25 text-white hover:bg-white/40" : "bg-white text-[#7bc8ff] hover:bg-gray-100"}`}
+                    ${isPutih ? "bg-white/25 text-white hover:bg-white/40" : "bg-white text-[#c0c0c0] hover:bg-gray-100"}`}
                 >
                   {link.label}
                 </Link>
@@ -348,7 +381,7 @@ export default function Home() {
             navOpen ? "max-h-64 opacity-100" : "max-h-0 opacity-0"
           }`}
         >
-          <div className="border-t border-white/20 bg-[#7bc8ff]/95 px-4 pt-0 pb-2 shadow-lg backdrop-blur sm:px-6">
+          <div className="border-t border-white/20 bg-[#c0c0c0]/95 px-4 pt-0 pb-2 shadow-lg backdrop-blur sm:px-6">
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => {
                 const isPutih = link.style === "putih";
@@ -358,7 +391,7 @@ export default function Home() {
                     href={link.href}
                     onClick={() => setNavOpen(false)}
                     className={`rounded-full px-4 py-2.5 text-center text-sm font-medium transition
-                      ${isPutih ? "bg-white/25 text-white hover:bg-white/40" : "bg-white text-[#7bc8ff] hover:bg-gray-100"}`}
+                      ${isPutih ? "bg-white/25 text-white hover:bg-white/40" : "bg-white text-[#c0c0c0] hover:bg-gray-100"}`}
                   >
                     {link.label}
                   </Link>
@@ -369,8 +402,8 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Hero Section - Diagonal Split dengan Biru Dominan */}
-      <section className="relative min-h-screen bg-[#7bc8ff] pt-14 sm:pt-16 md:pt-20">
+      {/* Hero Section - Diagonal Split dengan warna utama */}
+      <section className="relative min-h-screen bg-[#c0c0c0] pt-14 sm:pt-16 md:pt-20">
         <div className="grid min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)] md:grid-cols-[45%_55%] md:min-h-[calc(100vh-80px)]">
           {/* Bagian Kiri - Teks (Putih dengan Slant) */}
           <div className="hero-left-clip relative z-10 flex flex-col justify-center bg-white px-5 py-10 sm:px-8 sm:py-12 md:-mt-20 md:px-12 md:py-16 md:pt-40 lg:px-20">
@@ -378,10 +411,10 @@ export default function Home() {
               Hi, I am
             </p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#171717] sm:mt-2 sm:text-4xl md:text-5xl lg:text-6xl">
-              Imam Nurhadi
+              {profileHeroName}
             </h1>
             <p className="mt-2 text-base text-gray-600 sm:mt-3 sm:text-lg md:text-xl">
-              Mobile & Web Full-Stack Developer | AI Implementation
+              {profileHeroSpecialist}
             </p>
             <div className="mt-6 flex flex-wrap gap-3 sm:mt-8 sm:gap-4">
               {socialLinksFromApi.map((social) => (
@@ -390,7 +423,7 @@ export default function Home() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-gray-700 transition hover:bg-[#7bc8ff] hover:text-white"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-gray-700 transition hover:bg-[#c0c0c0] hover:text-white"
                   aria-label={social.label}
                 >
                   {SOCIAL_ICONS[social.type] ?? SOCIAL_ICONS.email}
@@ -534,7 +567,7 @@ export default function Home() {
             const skillPill = (skill, idx) => (
               <span
                 key={idx}
-                className="inline-flex rounded-full bg-[#7bc8ff]/20 text-[#171717] px-3 py-1 text-sm font-medium"
+                className="inline-flex rounded-full bg-[#c0c0c0]/20 text-[#171717] px-3 py-1 text-sm font-medium"
               >
                 {skill}
               </span>
@@ -558,7 +591,7 @@ export default function Home() {
                       }`}
                     >
                       <div
-                        className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#7bc8ff]/10 text-[#7bc8ff] md:h-24 md:w-24"
+                        className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#c0c0c0]/10 text-[#c0c0c0] md:h-24 md:w-24"
                         aria-hidden
                       >
                         <div className="h-10 w-10 md:h-12 md:w-12">
@@ -700,15 +733,15 @@ export default function Home() {
                   setSelectedSkillId(next);
                   if (next) setSkillCertIndex(0);
                 }}
-                className={`skills-card group flex flex-col items-center gap-3 rounded-2xl border-2 px-6 py-8 text-left transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#7bc8ff] focus:ring-offset-2 ${
+                className={`skills-card group flex flex-col items-center gap-3 rounded-2xl border-2 px-6 py-8 text-left transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#c0c0c0] focus:ring-offset-2 ${
                   selectedSkillId === skill.id
-                    ? "border-[#7bc8ff] bg-[#7bc8ff]/10 shadow-lg"
-                    : "border-gray-200 bg-white hover:border-[#7bc8ff]/50 hover:bg-[#7bc8ff]/5"
+                    ? "border-[#c0c0c0] bg-[#c0c0c0]/10 shadow-lg"
+                    : "border-gray-200 bg-white hover:border-[#c0c0c0]/50 hover:bg-[#c0c0c0]/5"
                 }`}
                 aria-expanded={selectedSkillId === skill.id}
                 aria-controls={`skill-detail-${skill.id}`}
               >
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#7bc8ff]/15 text-[#7bc8ff] transition-transform duration-200 group-hover:scale-105">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#c0c0c0]/15 text-[#c0c0c0] transition-transform duration-200 group-hover:scale-105">
                   <img
                     src={skill.icon}
                     alt=""
@@ -748,7 +781,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => setSelectedSkillId(null)}
-                        className="shrink-0 rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#7bc8ff]"
+                        className="shrink-0 rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#c0c0c0]"
                         aria-label="Tutup detail"
                       >
                         <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
@@ -797,7 +830,7 @@ export default function Home() {
                                 type="button"
                                 onClick={() => setSkillCertIndex((i) => Math.max(0, i - PER_PAGE))}
                                 disabled={!hasPrev}
-                                className="shrink-0 flex h-10 w-10 self-center items-center justify-center rounded-full bg-[#7bc8ff] text-white transition hover:bg-[#5fb8f5] disabled:opacity-40 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-[#7bc8ff] focus:ring-offset-2"
+                                className="shrink-0 flex h-10 w-10 self-center items-center justify-center rounded-full bg-[#c0c0c0] text-white transition hover:bg-[#a8a8a8] disabled:opacity-40 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-[#c0c0c0] focus:ring-offset-2"
                                 aria-label="Halaman sebelumnya"
                               >
                                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
@@ -814,7 +847,7 @@ export default function Home() {
                                       <button
                                         type="button"
                                         onClick={() => setSkillModalImage(src)}
-                                        className="block focus:outline-none focus:ring-2 focus:ring-[#7bc8ff] focus:ring-inset rounded-xl"
+                                        className="block focus:outline-none focus:ring-2 focus:ring-[#c0c0c0] focus:ring-inset rounded-xl"
                                       >
                                         <img
                                           src={src}
@@ -843,7 +876,7 @@ export default function Home() {
                                 type="button"
                                 onClick={() => setSkillCertIndex((i) => Math.min(images.length - PER_PAGE, i + PER_PAGE))}
                                 disabled={!hasNext}
-                                className="shrink-0 flex h-10 w-10 self-center items-center justify-center rounded-full bg-[#7bc8ff] text-white transition hover:bg-[#5fb8f5] disabled:opacity-40 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-[#7bc8ff] focus:ring-offset-2"
+                                className="shrink-0 flex h-10 w-10 self-center items-center justify-center rounded-full bg-[#c0c0c0] text-white transition hover:bg-[#a8a8a8] disabled:opacity-40 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-[#c0c0c0] focus:ring-offset-2"
                                 aria-label="Halaman berikutnya"
                               >
                                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
@@ -894,7 +927,7 @@ export default function Home() {
                 onClick={() => setPortfolioFilter(f.id)}
                 className={`rounded-full px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
                   portfolioFilter === f.id
-                    ? "bg-[#7bc8ff] text-white shadow-sm"
+                    ? "bg-[#c0c0c0] text-white shadow-sm"
                     : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 }`}
               >
@@ -915,7 +948,7 @@ export default function Home() {
                 key={item.id ?? item.filename}
                 type="button"
                 onClick={() => { setPortfolioModalItem(item); setPortfolioModalImageIndex(0); }}
-                className="portfolio-item group relative overflow-visible rounded-xl bg-[#e0f2fe] text-left transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#7bc8ff] focus:ring-offset-2 w-full flex flex-col items-stretch"
+                className="portfolio-item group relative overflow-visible rounded-xl bg-[#f0f0f0] text-left transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#c0c0c0] focus:ring-offset-2 w-full flex flex-col items-stretch"
               >
                 <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl w-full bg-[#bae6fd] shrink-0">
                   {item.src ? (
@@ -1001,7 +1034,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); setPortfolioModalImageIndex((i) => i - 1); }}
-                    className="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2 text-gray-700 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#7bc8ff]"
+                    className="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2 text-gray-700 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#c0c0c0]"
                     aria-label="Gambar sebelumnya"
                   >
                     <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
@@ -1019,7 +1052,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); setPortfolioModalImageIndex((i) => i + 1); }}
-                    className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2 text-gray-700 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#7bc8ff]"
+                    className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2 text-gray-700 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#c0c0c0]"
                     aria-label="Gambar berikutnya"
                   >
                     <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
@@ -1033,7 +1066,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={close}
-                  className="absolute top-3 right-3 rounded-full bg-white/90 p-2 text-gray-700 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#7bc8ff]"
+                  className="absolute top-3 right-3 rounded-full bg-white/90 p-2 text-gray-700 shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-[#c0c0c0]"
                   aria-label="Tutup"
                 >
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
@@ -1096,7 +1129,7 @@ export default function Home() {
           </p>
           <Link
             href="mailto:imam@example.com"
-            className="mt-6 inline-block rounded-full bg-[#7bc8ff] px-8 py-3.5 font-semibold text-white transition hover:bg-[#5fb8f5]"
+            className="mt-6 inline-block rounded-full bg-[#c0c0c0] px-8 py-3.5 font-semibold text-white transition hover:bg-[#a8a8a8]"
           >
             CONTACT ME
           </Link>
@@ -1107,7 +1140,7 @@ export default function Home() {
       <footer className="bg-[#171717] px-8 py-12 text-white md:px-12 lg:px-20">
         <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 md:flex-row">
           <p className="text-sm text-gray-400">
-            © {new Date().getFullYear()} Imam Nurhadi. All rights reserved.
+            © {new Date().getFullYear()} {profileHeroName}. All rights reserved.
           </p>
           <div className="flex gap-6">
             {socialLinksFromApi.map((social) => (
@@ -1139,7 +1172,11 @@ export default function Home() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="login-modal-title" className="text-xl font-bold text-[#171717] mb-4">
-              Admin Login
+              {adminModalMode === "register"
+                ? "Daftar Admin"
+                : adminModalMode === "reset"
+                ? "Lupa Sandi"
+                : "Admin Login"}
             </h2>
             <form
               onSubmit={async (e) => {
@@ -1147,74 +1184,200 @@ export default function Home() {
                 setLoginError(false);
                 setLoginSubmitting(true);
                 try {
-                  const res = await fetch("/api/admin-login", {
+                  let endpoint = "/api/admin-login";
+                  let payload = { username: loginUsername, password: loginPassword };
+
+                  if (adminModalMode === "register") {
+                    endpoint = "/api/admin-register";
+                    payload = {
+                      username: registerUsername,
+                      password: registerPassword,
+                      favoriteFood: registerFavoriteFood,
+                    };
+                  } else if (adminModalMode === "reset") {
+                    endpoint = "/api/admin-reset-password";
+                    payload = {
+                      username: loginUsername,
+                      favoriteFood: resetFavoriteFood,
+                      newPassword: resetNewPassword,
+                    };
+                  }
+
+                  const res = await fetch(endpoint, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include",
-                    body: JSON.stringify({ username: loginUsername, password: loginPassword }),
+                    body: JSON.stringify(payload),
                   });
                   const data = await res.json().catch(() => ({}));
+
                   if (res.ok && data.ok) {
                     setShowLoginModal(false);
                     setLoginUsername("");
                     setLoginPassword("");
+                    setRegisterUsername("");
+                    setRegisterPassword("");
+                    setRegisterFavoriteFood("");
+                    setResetFavoriteFood("");
+                    setResetNewPassword("");
+                    setAdminModalMode("login");
                     router.push("/admin");
                     return;
                   }
+
+                  if (res.status === 409 && adminModalMode === "register") {
+                    setAdminModalMode("login");
+                    setLoginUsername(registerUsername);
+                    setRegisterPassword("");
+                    setRegisterFavoriteFood("");
+                  }
                   setLoginError(true);
-                  setTimeout(() => {
-                    setShowLoginModal(false);
-                    setLoginError(false);
-                    setLoginUsername("");
-                    setLoginPassword("");
-                    router.push("/");
-                  }, 2000);
                 } catch {
                   setLoginError(true);
-                  setTimeout(() => {
-                    setShowLoginModal(false);
-                    setLoginError(false);
-                    router.push("/");
-                  }, 2000);
                 } finally {
                   setLoginSubmitting(false);
                 }
               }}
               className="space-y-4"
             >
-              <div>
-                <label htmlFor="admin-username" className="block text-sm font-medium text-gray-700 mb-1">
-                  Username
-                </label>
-                <input
-                  id="admin-username"
-                  type="text"
-                  value={loginUsername}
-                  onChange={(e) => setLoginUsername(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#7bc8ff] focus:ring-1 focus:ring-[#7bc8ff] outline-none transition"
-                  autoComplete="username"
-                  required
-                  disabled={loginSubmitting}
-                />
-              </div>
-              <div>
-                <label htmlFor="admin-password" className="block text-sm font-medium text-gray-700 mb-1">
-                  Password
-                </label>
-                <input
-                  id="admin-password"
-                  type="password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#7bc8ff] focus:ring-1 focus:ring-[#7bc8ff] outline-none transition"
-                  autoComplete="current-password"
-                  required
-                  disabled={loginSubmitting}
-                />
-              </div>
+              {adminModalMode === "login" && (
+                <>
+                  <div>
+                    <label htmlFor="admin-username" className="block text-sm font-medium text-gray-700 mb-1">
+                      Username
+                    </label>
+                    <input
+                      id="admin-username"
+                      type="text"
+                      value={loginUsername}
+                      onChange={(e) => setLoginUsername(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#c0c0c0] focus:ring-1 focus:ring-[#c0c0c0] outline-none transition"
+                      autoComplete="username"
+                      required
+                      disabled={loginSubmitting}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="admin-password" className="block text-sm font-medium text-gray-700 mb-1">
+                      Password
+                    </label>
+                    <input
+                      id="admin-password"
+                      type="password"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#c0c0c0] focus:ring-1 focus:ring-[#c0c0c0] outline-none transition"
+                      autoComplete="current-password"
+                      required
+                      disabled={loginSubmitting}
+                    />
+                  </div>
+                </>
+              )}
+              {adminModalMode === "register" && (
+                <>
+                  <div>
+                    <label htmlFor="admin-register-username" className="block text-sm font-medium text-gray-700 mb-1">
+                      Username
+                    </label>
+                    <input
+                      id="admin-register-username"
+                      type="text"
+                      value={registerUsername}
+                      onChange={(e) => setRegisterUsername(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#c0c0c0] focus:ring-1 focus:ring-[#c0c0c0] outline-none transition"
+                      autoComplete="username"
+                      required
+                      disabled={loginSubmitting}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="admin-register-password" className="block text-sm font-medium text-gray-700 mb-1">
+                      Password
+                    </label>
+                    <input
+                      id="admin-register-password"
+                      type="password"
+                      value={registerPassword}
+                      onChange={(e) => setRegisterPassword(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#c0c0c0] focus:ring-1 focus:ring-[#c0c0c0] outline-none transition"
+                      autoComplete="new-password"
+                      required
+                      disabled={loginSubmitting}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="admin-favorite-food" className="block text-sm font-medium text-gray-700 mb-1">
+                      Makanan favorit (untuk lupa sandi)
+                    </label>
+                    <input
+                      id="admin-favorite-food"
+                      type="text"
+                      value={registerFavoriteFood}
+                      onChange={(e) => setRegisterFavoriteFood(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#c0c0c0] focus:ring-1 focus:ring-[#c0c0c0] outline-none transition"
+                      required
+                      disabled={loginSubmitting}
+                    />
+                  </div>
+                </>
+              )}
+
+              {adminModalMode === "reset" && (
+                <>
+                  <div>
+                    <label htmlFor="admin-reset-username" className="block text-sm font-medium text-gray-700 mb-1">
+                      Username
+                    </label>
+                    <input
+                      id="admin-reset-username"
+                      type="text"
+                      value={loginUsername}
+                      onChange={(e) => setLoginUsername(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#c0c0c0] focus:ring-1 focus:ring-[#c0c0c0] outline-none transition"
+                      autoComplete="username"
+                      required
+                      disabled={loginSubmitting}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="admin-reset-food" className="block text-sm font-medium text-gray-700 mb-1">
+                      Makanan favorit
+                    </label>
+                    <input
+                      id="admin-reset-food"
+                      type="text"
+                      value={resetFavoriteFood}
+                      onChange={(e) => setResetFavoriteFood(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#c0c0c0] focus:ring-1 focus:ring-[#c0c0c0] outline-none transition"
+                      required
+                      disabled={loginSubmitting}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="admin-reset-new-password" className="block text-sm font-medium text-gray-700 mb-1">
+                      Password baru
+                    </label>
+                    <input
+                      id="admin-reset-new-password"
+                      type="password"
+                      value={resetNewPassword}
+                      onChange={(e) => setResetNewPassword(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-[#171717] focus:border-[#7bc8ff] focus:ring-1 focus:ring-[#7bc8ff] outline-none transition"
+                      autoComplete="new-password"
+                      required
+                      disabled={loginSubmitting}
+                    />
+                  </div>
+                </>
+              )}
               {loginError && (
                 <p className="text-sm text-red-600 transition-opacity duration-200" role="alert">
-                  Login gagal
+                  {adminModalMode === "register"
+                    ? "Registrasi gagal"
+                    : adminModalMode === "reset"
+                    ? "Reset sandi gagal"
+                    : "Login gagal"}
                 </p>
               )}
               <div className="flex gap-2 pt-2">
@@ -1223,7 +1386,13 @@ export default function Home() {
                   disabled={loginSubmitting}
                   className="flex-1 rounded-full bg-[#7bc8ff] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#5fb8f5] disabled:opacity-70 transition"
                 >
-                  {loginSubmitting ? "Memeriksa…" : "Login"}
+                  {loginSubmitting
+                    ? "Memeriksa…"
+                    : adminModalMode === "register"
+                    ? "Daftar"
+                    : adminModalMode === "reset"
+                    ? "Reset"
+                    : "Login"}
                 </button>
                 <button
                   type="button"
@@ -1232,12 +1401,48 @@ export default function Home() {
                     setLoginError(false);
                     setLoginUsername("");
                     setLoginPassword("");
+                    setRegisterUsername("");
+                    setRegisterPassword("");
+                    setRegisterFavoriteFood("");
+                    setResetFavoriteFood("");
+                    setResetNewPassword("");
+                    setAdminModalMode("login");
                   }}
                   className="rounded-full bg-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-300 transition"
                 >
                   Batal
                 </button>
               </div>
+
+              {adminModalMode === "login" && adminHasUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminModalMode("reset");
+                    setLoginError(false);
+                    setResetFavoriteFood("");
+                    setResetNewPassword("");
+                  }}
+                  className="w-full text-sm text-[#0d7ab8] hover:underline pt-1"
+                >
+                  Lupa sandi? Reset pakai makanan favorit
+                </button>
+              )}
+
+              {adminModalMode === "reset" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminModalMode("login");
+                    setLoginError(false);
+                    setResetFavoriteFood("");
+                    setResetNewPassword("");
+                  }}
+                  className="w-full text-sm text-[#0d7ab8] hover:underline pt-1"
+                >
+                  Kembali ke login
+                </button>
+              )}
             </form>
           </div>
         </div>
